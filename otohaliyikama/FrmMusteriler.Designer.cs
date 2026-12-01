@@ -42,7 +42,9 @@
             this.btnGuncelle = new System.Windows.Forms.Button();
             this.btnSil = new System.Windows.Forms.Button();
             this.btnTemizle = new System.Windows.Forms.Button();
+            this.dgvMusteriler = new System.Windows.Forms.DataGridView();
             this.panel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMusteriler)).BeginInit();
             this.SuspendLayout();
             // 
             // panel1
@@ -102,6 +104,7 @@
             this.txtAdSoyad.Name = "txtAdSoyad";
             this.txtAdSoyad.Size = new System.Drawing.Size(173, 20);
             this.txtAdSoyad.TabIndex = 2;
+            this.txtAdSoyad.TextChanged += new System.EventHandler(this.txtAdSoyad_TextChanged);
             // 
             // txtTelefon
             // 
@@ -109,6 +112,7 @@
             this.txtTelefon.Name = "txtTelefon";
             this.txtTelefon.Size = new System.Drawing.Size(173, 20);
             this.txtTelefon.TabIndex = 2;
+            this.txtTelefon.TextChanged += new System.EventHandler(this.txtTelefon_TextChanged);
             // 
             // txtAdres
             // 
@@ -117,12 +121,13 @@
             this.txtAdres.Name = "txtAdres";
             this.txtAdres.Size = new System.Drawing.Size(173, 102);
             this.txtAdres.TabIndex = 2;
+            this.txtAdres.TextChanged += new System.EventHandler(this.txtAdres_TextChanged);
             // 
             // lblMusteriara
             // 
             this.lblMusteriara.AutoSize = true;
             this.lblMusteriara.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
-            this.lblMusteriara.Location = new System.Drawing.Point(425, 123);
+            this.lblMusteriara.Location = new System.Drawing.Point(358, 124);
             this.lblMusteriara.Name = "lblMusteriara";
             this.lblMusteriara.Size = new System.Drawing.Size(104, 18);
             this.lblMusteriara.TabIndex = 1;
@@ -130,10 +135,11 @@
             // 
             // txtAra
             // 
-            this.txtAra.Location = new System.Drawing.Point(535, 124);
+            this.txtAra.Location = new System.Drawing.Point(468, 124);
             this.txtAra.Name = "txtAra";
-            this.txtAra.Size = new System.Drawing.Size(173, 20);
+            this.txtAra.Size = new System.Drawing.Size(314, 20);
             this.txtAra.TabIndex = 2;
+            this.txtAra.TextChanged += new System.EventHandler(this.txtAra_TextChanged_1);
             // 
             // btnEkle
             // 
@@ -144,6 +150,7 @@
             this.btnEkle.TabIndex = 3;
             this.btnEkle.Text = "Kaydet";
             this.btnEkle.UseVisualStyleBackColor = true;
+            this.btnEkle.Click += new System.EventHandler(this.btnEkle_Click_1);
             // 
             // btnGuncelle
             // 
@@ -154,6 +161,7 @@
             this.btnGuncelle.TabIndex = 3;
             this.btnGuncelle.Text = "Güncelle";
             this.btnGuncelle.UseVisualStyleBackColor = true;
+            this.btnGuncelle.Click += new System.EventHandler(this.btnGuncelle_Click_1);
             // 
             // btnSil
             // 
@@ -164,6 +172,7 @@
             this.btnSil.TabIndex = 3;
             this.btnSil.Text = "Sil";
             this.btnSil.UseVisualStyleBackColor = true;
+            this.btnSil.Click += new System.EventHandler(this.btnSil_Click_1);
             // 
             // btnTemizle
             // 
@@ -174,12 +183,27 @@
             this.btnTemizle.TabIndex = 3;
             this.btnTemizle.Text = "Temizle";
             this.btnTemizle.UseVisualStyleBackColor = true;
+            this.btnTemizle.Click += new System.EventHandler(this.btnTemizle_Click_1);
+            // 
+            // dgvMusteriler
+            // 
+            this.dgvMusteriler.AllowUserToAddRows = false;
+            this.dgvMusteriler.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvMusteriler.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvMusteriler.Location = new System.Drawing.Point(361, 157);
+            this.dgvMusteriler.Name = "dgvMusteriler";
+            this.dgvMusteriler.ReadOnly = true;
+            this.dgvMusteriler.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvMusteriler.Size = new System.Drawing.Size(421, 272);
+            this.dgvMusteriler.TabIndex = 4;
+            this.dgvMusteriler.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvMusteriler_CellContentClick);
             // 
             // FrmMusteriler
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(this.dgvMusteriler);
             this.Controls.Add(this.btnTemizle);
             this.Controls.Add(this.btnGuncelle);
             this.Controls.Add(this.btnSil);
@@ -194,8 +218,10 @@
             this.Controls.Add(this.lblTelefon);
             this.Controls.Add(this.panel1);
             this.Name = "FrmMusteriler";
-            this.Text = "FrmMusteriler";
+            this.Text = "Müşteriler";
+            this.Load += new System.EventHandler(this.FrmMusteriler_Load);
             this.panel1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMusteriler)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -217,5 +243,6 @@
         private System.Windows.Forms.Button btnGuncelle;
         private System.Windows.Forms.Button btnSil;
         private System.Windows.Forms.Button btnTemizle;
+        private System.Windows.Forms.DataGridView dgvMusteriler;
     }
 }
