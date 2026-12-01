@@ -236,7 +236,6 @@
             this.lblHaliTutar.Size = new System.Drawing.Size(145, 20);
             this.lblHaliTutar.TabIndex = 0;
             this.lblHaliTutar.Text = "Tahmini Tutar: 0 TL";
-            this.lblHaliTutar.Click += new System.EventHandler(this.lblHaliTutar_Click);
             // 
             // label7
             // 
@@ -285,7 +284,6 @@
             this.btnYenile.TabIndex = 1;
             this.btnYenile.Text = "Durumları Yenile";
             this.btnYenile.UseVisualStyleBackColor = true;
-            this.btnYenile.Click += new System.EventHandler(this.btnYenile_Click_1);
             // 
             // dgvSiparislerim
             // 
@@ -298,7 +296,6 @@
             this.dgvSiparislerim.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvSiparislerim.Size = new System.Drawing.Size(468, 306);
             this.dgvSiparislerim.TabIndex = 12;
-            this.dgvSiparislerim.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvSiparislerim_CellContentClick);
             // 
             // FrmMusteriPaneli
             // 

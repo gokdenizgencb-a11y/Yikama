@@ -25,17 +25,17 @@ namespace otohaliyikama
                 {
                     baglanti.Open();
 
-                    // 1. Teslim edilmemiş aktif araç sayısı
+                    
                     MySqlCommand cmdArac = new MySqlCommand(
                         "SELECT COUNT(*) FROM oto_yikama WHERE durum != 'Teslim Edildi'", baglanti);
                     lblAktifArac.Text = "Yıkamadaki Araç: " + cmdArac.ExecuteScalar().ToString();
 
-                    // 2. Teslim edilmemiş bekleyen halı adedi
+                    
                     MySqlCommand cmdHali = new MySqlCommand(
                         "SELECT COALESCE(SUM(adet), 0) FROM hali_yikama WHERE durum != 'Teslim Edildi'", baglanti);
                     lblBekleyenHali.Text = "Bekleyen Halı: " + cmdHali.ExecuteScalar().ToString() + " Adet";
 
-                    // 3. Bugünkü toplam ciro (Oto + Halı)
+                    
                     MySqlCommand cmdOtoCiro = new MySqlCommand(
                         "SELECT COALESCE(SUM(ucret), 0) FROM oto_yikama WHERE DATE(tarih) = CURDATE()", baglanti);
                     decimal otoCiro = Convert.ToDecimal(cmdOtoCiro.ExecuteScalar());

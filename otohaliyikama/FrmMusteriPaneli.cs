@@ -156,7 +156,7 @@ namespace otohaliyikama
                     }
                 }
 
-                MessageBox.Show("Oto yıkama talebiniz alındı! Durumunu sağdaki listeden takip edebilirsiniz.");
+                MessageBox.Show("Oto yıkama talebiniz alındı!");
                 txtPlaka.Clear();
                 SiparislerimiListele();
             }
@@ -202,7 +202,7 @@ namespace otohaliyikama
                     }
                 }
 
-                MessageBox.Show("Halı yıkama talebiniz alındı! Ekibimiz adresinizden teslim alacaktır.");
+                MessageBox.Show("Halı yıkama talebiniz alındı!");
                 txtAdet.Text = "1";
                 txtMetrekare.Clear();
                 SiparislerimiListele();
@@ -218,64 +218,14 @@ namespace otohaliyikama
             SiparislerimiListele();
         }
 
-        private void txtPlaka_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void cmbAracTipi_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void cmbOtoHizmet_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnOtoSiparis_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void lblOtoTutar_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void cmbHaliTuru_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtAdet_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtMetrekare_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnHaliSiparis_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnYenile_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void dgvSiparislerim_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void lblHaliTutar_Click(object sender, EventArgs e)
-        {
-
-        }
+        private void btnOtoSiparis_Click_1(object sender, EventArgs e) { btnOtoSiparis_Click(sender, e); }
+        private void btnHaliSiparis_Click_1(object sender, EventArgs e) { btnHaliSiparis_Click(sender, e); }
+        private void txtPlaka_TextChanged(object sender, EventArgs e) { }
+        private void txtMetrekare_TextChanged(object sender, EventArgs e) { }
+        private void txtAdet_TextChanged(object sender, EventArgs e) { }
+        private void lblOtoTutar_Click(object sender, EventArgs e) { }
+        private void cmbOtoHizmet_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void cmbHaliTuru_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void cmbAracTipi_SelectedIndexChanged(object sender, EventArgs e) { }
     }
 }

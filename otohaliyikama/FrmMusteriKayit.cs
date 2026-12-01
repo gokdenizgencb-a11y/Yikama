@@ -13,16 +13,15 @@ namespace otohaliyikama
 
         private void btnKaydet_Click(object sender, EventArgs e)
         {
-            string adSoyad = txtAdSoyad.Text.Trim();
-            string telefon = txtTelefon.Text.Trim();
-            string adres = txtAdres.Text.Trim();
-            string sifre = txtSifre.Text.Trim();
-
-            if (string.IsNullOrEmpty(adSoyad) || string.IsNullOrEmpty(telefon) || string.IsNullOrEmpty(sifre))
+            if (string.IsNullOrWhiteSpace(txtAdSoyad.Text) ||
+                string.IsNullOrWhiteSpace(txtTelefon.Text) ||
+                string.IsNullOrWhiteSpace(txtSifre.Text))
             {
-                MessageBox.Show("Lütfen Ad Soyad, Telefon ve Şifre alanlarını doldurun.", "Eksik Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lütfen Ad Soyad, Telefon ve Şifre alanlarını doldurun.");
                 return;
             }
+
+            string sifre = otohaliyikama.Sha256Sifrele(txtSifre.Text.Trim());
 
             try
             {
@@ -30,36 +29,36 @@ namespace otohaliyikama
                 {
                     baglanti.Open();
 
+                    
                     string kontrolSorgu = "SELECT COUNT(*) FROM musteriler WHERE telefon = @tel";
-                    using (MySqlCommand kontrolKomut = new MySqlCommand(kontrolSorgu, baglanti))
+                    using (MySqlCommand kontrolCmd = new MySqlCommand(kontrolSorgu, baglanti))
                     {
-                        kontrolKomut.Parameters.AddWithValue("@tel", telefon);
-                        int varMi = Convert.ToInt32(kontrolKomut.ExecuteScalar());
-
-                        if (varMi > 0)
+                        kontrolCmd.Parameters.AddWithValue("@tel", txtTelefon.Text.Trim());
+                        int kayitSayisi = Convert.ToInt32(kontrolCmd.ExecuteScalar());
+                        if (kayitSayisi > 0)
                         {
-                            MessageBox.Show("Bu telefon numarası zaten sistemde kayıtlı! Giriş ekranından giriş yapabilirsiniz.", "Kayıt Mevcut", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            MessageBox.Show("Bu telefon numarası zaten kayıtlı.");
                             return;
                         }
                     }
 
-                    string ekleSorgu = "INSERT INTO musteriler (ad_soyad, telefon, adres, sifre) VALUES (@ad, @tel, @adres, @sifre)";
-                    using (MySqlCommand ekleKomut = new MySqlCommand(ekleSorgu, baglanti))
+                    string sorgu = "INSERT INTO musteriler (ad_soyad, telefon, adres, sifre) VALUES (@ad, @tel, @adres, @sifre)";
+                    using (MySqlCommand komut = new MySqlCommand(sorgu, baglanti))
                     {
-                        ekleKomut.Parameters.AddWithValue("@ad", adSoyad);
-                        ekleKomut.Parameters.AddWithValue("@tel", telefon);
-                        ekleKomut.Parameters.AddWithValue("@adres", adres);
-                        ekleKomut.Parameters.AddWithValue("@sifre", sifre);
-                        ekleKomut.ExecuteNonQuery();
+                        komut.Parameters.AddWithValue("@ad", txtAdSoyad.Text.Trim());
+                        komut.Parameters.AddWithValue("@tel", txtTelefon.Text.Trim());
+                        komut.Parameters.AddWithValue("@adres", txtAdres.Text.Trim());
+                        komut.Parameters.AddWithValue("@sifre", sifre);
+                        komut.ExecuteNonQuery();
                     }
                 }
 
-                MessageBox.Show("Kaydınız başarıyla oluşturuldu! Telefon numaranız ve şifrenizle giriş yapabilirsiniz.", "Kayıt Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Kaydınız başarıyla oluşturuldu! Telefon numaranız ve şifrenizle giriş yapabilirsiniz.");
                 this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Kayıt sırasında hata oluştu: " + ex.Message);
+                MessageBox.Show("Kayıt hatası: " + ex.Message);
             }
         }
 

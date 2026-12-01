@@ -7,21 +7,44 @@ namespace otohaliyikama
 {
     public partial class FrmHaliYikama : Form
     {
-        int seciliIslemId = 0;
+        int seciliId = 0;
 
         public FrmHaliYikama()
         {
             InitializeComponent();
-            dgvHaliYikama.CellClick += dgvHaliYikama_CellClick;
-            txtMetrekare.TextChanged += ToplamHesapla;
-            txtBirimFiyat.TextChanged += ToplamHesapla;
+            cmbHaliTuru.SelectedIndexChanged += (s, e) => BirimFiyatGetir();
+            txtMetrekare.TextChanged += (s, e) => ToplamHesapla();
+            txtBirimFiyat.TextChanged += (s, e) => ToplamHesapla();
         }
 
         private void FrmHaliYikama_Load(object sender, EventArgs e)
         {
-            ListeleriDoldur();
             MusterileriYukle();
+            ListeleriDoldur();
             HaliYikamaListele();
+        }
+
+        private void MusterileriYukle()
+        {
+            try
+            {
+                using (MySqlConnection baglanti = otohaliyikama.BaglantiAl())
+                {
+                    baglanti.Open();
+                    string sorgu = "SELECT id, CONCAT(ad_soyad, ' (', telefon, ')') AS musteri_bilgi FROM musteriler ORDER BY ad_soyad ASC";
+                    MySqlDataAdapter adaptor = new MySqlDataAdapter(sorgu, baglanti);
+                    DataTable tablo = new DataTable();
+                    adaptor.Fill(tablo);
+
+                    cmbMusteri.DisplayMember = "musteri_bilgi";
+                    cmbMusteri.ValueMember = "id";
+                    cmbMusteri.DataSource = tablo;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Müşteriler yüklenemedi: " + ex.Message);
+            }
         }
 
         private void ListeleriDoldur()
@@ -38,83 +61,11 @@ namespace otohaliyikama
             cmbHaliTuru.SelectedIndex = 0;
 
             cmbDurum.Items.Clear();
-            cmbDurum.Items.AddRange(new string[] {
-                "Alındı",
-                "Yıkamada",
-                "Kurutmada",
-                "Dağıtımda",
-                "Teslim Edildi"
-            });
+            cmbDurum.Items.AddRange(new string[] { "Alındı", "Yıkamada", "Kurutuluyor", "Paketlemede", "Teslim Edildi" });
             cmbDurum.SelectedIndex = 0;
         }
 
-        private void MusterileriYukle()
-        {
-            try
-            {
-                using (MySqlConnection baglanti = otohaliyikama.BaglantiAl())
-                {
-                    baglanti.Open();
-                    string sorgu = "SELECT id, CONCAT(ad_soyad, ' (', telefon, ')') AS bilgi FROM musteriler ORDER BY ad_soyad ASC";
-                    MySqlDataAdapter adaptor = new MySqlDataAdapter(sorgu, baglanti);
-                    DataTable dt = new DataTable();
-                    adaptor.Fill(dt);
-
-                    DataRow bosSatir = dt.NewRow();
-                    bosSatir["id"] = 0;
-                    bosSatir["bilgi"] = "-- Müşteri Seçiniz / Kayıtsız --";
-                    dt.Rows.InsertAt(bosSatir, 0);
-
-                    cmbMusteri.DisplayMember = "bilgi";
-                    cmbMusteri.ValueMember = "id";
-                    cmbMusteri.DataSource = dt;
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Müşteriler yüklenirken hata oluştu: " + ex.Message);
-            }
-        }
-
-        private void HaliYikamaListele(string arama = "")
-        {
-            try
-            {
-                using (MySqlConnection baglanti = otohaliyikama.BaglantiAl())
-                {
-                    baglanti.Open();
-                    string sorgu = @"SELECT h.id AS 'ID', h.musteri_id AS 'MusteriID',
-                                     COALESCE(m.ad_soyad, 'Kayıtsız Müşteri') AS 'Müşteri',
-                                     COALESCE(m.telefon, '-') AS 'Telefon',
-                                     h.hali_turu AS 'Halı Türü', h.adet AS 'Adet',
-                                     h.metrekare AS 'm²', h.birim_fiyat AS 'Birim Fiyat',
-                                     h.toplam_tutar AS 'Toplam Tutar', h.durum AS 'Durum',
-                                     h.alim_tarihi AS 'Alım Tarihi', h.teslim_tarihi AS 'Teslim Tarihi'
-                                     FROM hali_yikama h
-                                     LEFT JOIN musteriler m ON h.musteri_id = m.id
-                                     WHERE m.ad_soyad LIKE @ara OR m.telefon LIKE @ara OR h.hali_turu LIKE @ara
-                                     ORDER BY h.id DESC";
-
-                    using (MySqlCommand komut = new MySqlCommand(sorgu, baglanti))
-                    {
-                        komut.Parameters.AddWithValue("@ara", "%" + arama + "%");
-                        MySqlDataAdapter adaptor = new MySqlDataAdapter(komut);
-                        DataTable tablo = new DataTable();
-                        adaptor.Fill(tablo);
-                        dgvHaliYikama.DataSource = tablo;
-
-                        if (dgvHaliYikama.Columns["MusteriID"] != null)
-                            dgvHaliYikama.Columns["MusteriID"].Visible = false;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Listeleme hatası: " + ex.Message);
-            }
-        }
-
-        private void cmbHaliTuru_SelectedIndexChanged(object sender, EventArgs e)
+        private void BirimFiyatGetir()
         {
             switch (cmbHaliTuru.Text)
             {
@@ -125,69 +76,100 @@ namespace otohaliyikama
                 case "El Dokuma / İpek Halı": txtBirimFiyat.Text = "180"; break;
                 case "Yolluk": txtBirimFiyat.Text = "65"; break;
             }
+            ToplamHesapla();
         }
 
-        private void ToplamHesapla(object sender, EventArgs e)
+        private void ToplamHesapla()
         {
             if (decimal.TryParse(txtMetrekare.Text.Replace('.', ','), out decimal m2) &&
                 decimal.TryParse(txtBirimFiyat.Text.Replace('.', ','), out decimal birimFiyat))
             {
-                txtToplamTutar.Text = (m2 * birimFiyat).ToString("0.##");
+                txtToplamTutar.Text = (m2 * birimFiyat).ToString("0.00");
             }
             else
             {
-                txtToplamTutar.Text = "0";
+                txtToplamTutar.Text = "0.00";
             }
         }
 
-        private void AlanlariTemizle()
+        private void HaliYikamaListele()
         {
-            seciliIslemId = 0;
-            if (cmbMusteri.Items.Count > 0) cmbMusteri.SelectedIndex = 0;
+            try
+            {
+                using (MySqlConnection baglanti = otohaliyikama.BaglantiAl())
+                {
+                    baglanti.Open();
+                    string sorgu = @"SELECT h.id AS 'ID',
+                                            h.musteri_id,
+                                            IFNULL(m.ad_soyad, 'Kayıtsız Müşteri') AS 'Müşteri',
+                                            h.hali_turu AS 'Halı Türü',
+                                            h.adet AS 'Adet',
+                                            h.metrekare AS 'Metrekare',
+                                            h.birim_fiyat AS 'Birim Fiyat',
+                                            h.toplam_tutar AS 'Toplam Tutar',
+                                            h.durum AS 'Durum',
+                                            h.alim_tarihi AS 'Alım Tarihi'
+                                     FROM hali_yikama h
+                                     LEFT JOIN musteriler m ON h.musteri_id = m.id
+                                     ORDER BY h.id DESC";
+                    MySqlDataAdapter adaptor = new MySqlDataAdapter(sorgu, baglanti);
+                    DataTable tablo = new DataTable();
+                    adaptor.Fill(tablo);
+                    dgvHaliYikama.DataSource = tablo;
+
+                    if (dgvHaliYikama.Columns["musteri_id"] != null)
+                        dgvHaliYikama.Columns["musteri_id"].Visible = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Liste yüklenemedi: " + ex.Message);
+            }
+        }
+
+        private void Temizle()
+        {
+            seciliId = 0;
             cmbHaliTuru.SelectedIndex = 0;
             txtAdet.Text = "1";
             txtMetrekare.Clear();
-            txtToplamTutar.Text = "0";
+            txtToplamTutar.Text = "0.00";
             cmbDurum.SelectedIndex = 0;
-            txtMetrekare.Focus();
         }
 
         private void btnEkle_Click(object sender, EventArgs e)
         {
+            if (cmbMusteri.SelectedValue == null)
+            {
+                MessageBox.Show("Lütfen müşteri seçin.");
+                return;
+            }
+
             if (!int.TryParse(txtAdet.Text.Trim(), out int adet) || adet <= 0)
             {
-                MessageBox.Show("Lütfen geçerli bir halı adedi girin.");
+                MessageBox.Show("Geçerli bir adet girin.");
                 return;
             }
 
             if (!decimal.TryParse(txtMetrekare.Text.Replace('.', ','), out decimal m2) || m2 <= 0)
             {
-                MessageBox.Show("Lütfen geçerli bir metrekare değeri girin.");
+                MessageBox.Show("Geçerli bir metrekare girin.");
                 return;
             }
 
-            if (!decimal.TryParse(txtBirimFiyat.Text.Replace('.', ','), out decimal birimFiyat) || birimFiyat <= 0)
-            {
-                MessageBox.Show("Lütfen geçerli bir birim fiyat girin.");
-                return;
-            }
-
-            decimal toplamTutar = m2 * birimFiyat;
+            decimal.TryParse(txtBirimFiyat.Text.Replace('.', ','), out decimal birimFiyat);
+            decimal.TryParse(txtToplamTutar.Text.Replace('.', ','), out decimal toplamTutar);
 
             try
             {
                 using (MySqlConnection baglanti = otohaliyikama.BaglantiAl())
                 {
                     baglanti.Open();
-                    string teslimDegeri = cmbDurum.Text == "Teslim Edildi" ? "NOW()" : "NULL";
-                    string sorgu = $@"INSERT INTO hali_yikama 
-                                      (musteri_id, hali_turu, adet, metrekare, birim_fiyat, toplam_tutar, durum, teslim_tarihi) 
-                                      VALUES (@musteriId, @haliTuru, @adet, @m2, @birimFiyat, @toplamTutar, @durum, {teslimDegeri})";
-
+                    string sorgu = @"INSERT INTO hali_yikama (musteri_id, hali_turu, adet, metrekare, birim_fiyat, toplam_tutar, durum) 
+                                     VALUES (@mid, @haliTuru, @adet, @m2, @birimFiyat, @toplamTutar, @durum)";
                     using (MySqlCommand komut = new MySqlCommand(sorgu, baglanti))
                     {
-                        int musteriId = Convert.ToInt32(cmbMusteri.SelectedValue);
-                        komut.Parameters.AddWithValue("@musteriId", musteriId == 0 ? (object)DBNull.Value : musteriId);
+                        komut.Parameters.AddWithValue("@mid", cmbMusteri.SelectedValue);
                         komut.Parameters.AddWithValue("@haliTuru", cmbHaliTuru.Text);
                         komut.Parameters.AddWithValue("@adet", adet);
                         komut.Parameters.AddWithValue("@m2", m2);
@@ -197,88 +179,52 @@ namespace otohaliyikama
                         komut.ExecuteNonQuery();
                     }
                 }
-
                 MessageBox.Show("Halı yıkama kaydı eklendi.");
-                AlanlariTemizle();
+                Temizle();
                 HaliYikamaListele();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Kayıt hatası: " + ex.Message);
-            }
-        }
-
-        private void dgvHaliYikama_CellClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0)
-            {
-                DataGridViewRow satir = dgvHaliYikama.Rows[e.RowIndex];
-                seciliIslemId = Convert.ToInt32(satir.Cells["ID"].Value);
-
-                if (satir.Cells["MusteriID"].Value == DBNull.Value)
-                    cmbMusteri.SelectedValue = 0;
-                else
-                    cmbMusteri.SelectedValue = Convert.ToInt32(satir.Cells["MusteriID"].Value);
-
-                cmbHaliTuru.Text = satir.Cells["Halı Türü"].Value.ToString();
-                txtAdet.Text = satir.Cells["Adet"].Value.ToString();
-                txtMetrekare.Text = satir.Cells["m²"].Value.ToString();
-                txtBirimFiyat.Text = satir.Cells["Birim Fiyat"].Value.ToString();
-                txtToplamTutar.Text = satir.Cells["Toplam Tutar"].Value.ToString();
-                cmbDurum.Text = satir.Cells["Durum"].Value.ToString();
+                MessageBox.Show("Ekleme hatası: " + ex.Message);
             }
         }
 
         private void btnGuncelle_Click(object sender, EventArgs e)
         {
-            if (seciliIslemId == 0)
+            if (seciliId == 0)
             {
-                MessageBox.Show("Lütfen listeden güncellenecek işlemi seçin.");
+                MessageBox.Show("Lütfen tablodan güncellenecek kaydı seçin.");
                 return;
             }
 
-            if (!int.TryParse(txtAdet.Text.Trim(), out int adet) ||
-                !decimal.TryParse(txtMetrekare.Text.Replace('.', ','), out decimal m2) ||
-                !decimal.TryParse(txtBirimFiyat.Text.Replace('.', ','), out decimal birimFiyat))
-            {
-                MessageBox.Show("Lütfen adet, metrekare ve birim fiyat alanlarını kontrol edin.");
-                return;
-            }
-
-            decimal toplamTutar = m2 * birimFiyat;
+            int.TryParse(txtAdet.Text.Trim(), out int adet);
+            decimal.TryParse(txtMetrekare.Text.Replace('.', ','), out decimal m2);
+            decimal.TryParse(txtBirimFiyat.Text.Replace('.', ','), out decimal birimFiyat);
+            decimal.TryParse(txtToplamTutar.Text.Replace('.', ','), out decimal toplamTutar);
 
             try
             {
                 using (MySqlConnection baglanti = otohaliyikama.BaglantiAl())
                 {
                     baglanti.Open();
-                    string teslimSql = cmbDurum.Text == "Teslim Edildi"
-                        ? "COALESCE(teslim_tarihi, NOW())"
-                        : "NULL";
-
-                    string sorgu = $@"UPDATE hali_yikama 
-                                      SET musteri_id=@musteriId, hali_turu=@haliTuru, adet=@adet, 
-                                          metrekare=@m2, birim_fiyat=@birimFiyat, toplam_tutar=@toplamTutar, 
-                                          durum=@durum, teslim_tarihi={teslimSql}
-                                      WHERE id=@id";
-
+                    string sorgu = @"UPDATE hali_yikama 
+                                     SET musteri_id=@mid, hali_turu=@haliTuru, adet=@adet, metrekare=@m2, birim_fiyat=@birimFiyat, toplam_tutar=@toplamTutar, durum=@durum 
+                                     WHERE id=@id";
                     using (MySqlCommand komut = new MySqlCommand(sorgu, baglanti))
                     {
-                        int musteriId = Convert.ToInt32(cmbMusteri.SelectedValue);
-                        komut.Parameters.AddWithValue("@musteriId", musteriId == 0 ? (object)DBNull.Value : musteriId);
+                        komut.Parameters.AddWithValue("@mid", cmbMusteri.SelectedValue);
                         komut.Parameters.AddWithValue("@haliTuru", cmbHaliTuru.Text);
                         komut.Parameters.AddWithValue("@adet", adet);
                         komut.Parameters.AddWithValue("@m2", m2);
                         komut.Parameters.AddWithValue("@birimFiyat", birimFiyat);
                         komut.Parameters.AddWithValue("@toplamTutar", toplamTutar);
                         komut.Parameters.AddWithValue("@durum", cmbDurum.Text);
-                        komut.Parameters.AddWithValue("@id", seciliIslemId);
+                        komut.Parameters.AddWithValue("@id", seciliId);
                         komut.ExecuteNonQuery();
                     }
                 }
-
                 MessageBox.Show("Halı yıkama kaydı güncellendi.");
-                AlanlariTemizle();
+                Temizle();
                 HaliYikamaListele();
             }
             catch (Exception ex)
@@ -289,14 +235,13 @@ namespace otohaliyikama
 
         private void btnSil_Click(object sender, EventArgs e)
         {
-            if (seciliIslemId == 0)
+            if (seciliId == 0)
             {
-                MessageBox.Show("Lütfen listeden silinecek işlemi seçin.");
+                MessageBox.Show("Lütfen tablodan silinecek kaydı seçin.");
                 return;
             }
 
-            DialogResult onay = MessageBox.Show("Seçili halı yıkama kaydını silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (onay == DialogResult.Yes)
+            if (MessageBox.Show("Bu kaydı silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try
                 {
@@ -306,13 +251,12 @@ namespace otohaliyikama
                         string sorgu = "DELETE FROM hali_yikama WHERE id=@id";
                         using (MySqlCommand komut = new MySqlCommand(sorgu, baglanti))
                         {
-                            komut.Parameters.AddWithValue("@id", seciliIslemId);
+                            komut.Parameters.AddWithValue("@id", seciliId);
                             komut.ExecuteNonQuery();
                         }
                     }
-
                     MessageBox.Show("Kayıt silindi.");
-                    AlanlariTemizle();
+                    Temizle();
                     HaliYikamaListele();
                 }
                 catch (Exception ex)
@@ -324,77 +268,38 @@ namespace otohaliyikama
 
         private void btnTemizle_Click(object sender, EventArgs e)
         {
-            AlanlariTemizle();
+            Temizle();
         }
 
-        private void txtAra_TextChanged(object sender, EventArgs e)
+        private void dgvHaliYikama_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            HaliYikamaListele(txtAra.Text.Trim());
+            if (e.RowIndex >= 0)
+            {
+                DataGridViewRow satir = dgvHaliYikama.Rows[e.RowIndex];
+                seciliId = Convert.ToInt32(satir.Cells["ID"].Value);
+                if (satir.Cells["musteri_id"].Value != DBNull.Value)
+                    cmbMusteri.SelectedValue = Convert.ToInt32(satir.Cells["musteri_id"].Value);
+                cmbHaliTuru.Text = satir.Cells["Halı Türü"].Value.ToString();
+                txtAdet.Text = satir.Cells["Adet"].Value.ToString();
+                txtMetrekare.Text = satir.Cells["Metrekare"].Value.ToString();
+                txtBirimFiyat.Text = satir.Cells["Birim Fiyat"].Value.ToString();
+                txtToplamTutar.Text = satir.Cells["Toplam Tutar"].Value.ToString();
+                cmbDurum.Text = satir.Cells["Durum"].Value.ToString();
+            }
         }
 
-        private void cmbMusteri_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void cmbHaliTuru_SelectedIndexChanged_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtAdet_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtMetrekare_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtBirimFiyat_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtToplamTutar_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void cmbDurum_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnEkle_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnGuncelle_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnSil_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void btnTemizle_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void dgvHaliYikama_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void txtAra_TextChanged_1(object sender, EventArgs e)
-        {
-
-        }
+        private void btnEkle_Click_1(object sender, EventArgs e) { btnEkle_Click(sender, e); }
+        private void btnGuncelle_Click_1(object sender, EventArgs e) { btnGuncelle_Click(sender, e); }
+        private void btnSil_Click_1(object sender, EventArgs e) { btnSil_Click(sender, e); }
+        private void btnTemizle_Click_1(object sender, EventArgs e) { btnTemizle_Click(sender, e); }
+        private void dgvHaliYikama_CellContentClick(object sender, DataGridViewCellEventArgs e) { dgvHaliYikama_CellClick(sender, e); }
+        private void txtToplamTutar_TextChanged(object sender, EventArgs e) { }
+        private void txtMetrekare_TextChanged(object sender, EventArgs e) { }
+        private void txtBirimFiyat_TextChanged(object sender, EventArgs e) { }
+        private void txtAra_TextChanged_1(object sender, EventArgs e) { }
+        private void txtAdet_TextChanged(object sender, EventArgs e) { }
+        private void cmbMusteri_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void cmbHaliTuru_SelectedIndexChanged_1(object sender, EventArgs e) { }
+        private void cmbDurum_SelectedIndexChanged(object sender, EventArgs e) { }
     }
 }
