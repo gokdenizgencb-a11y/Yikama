@@ -120,7 +120,7 @@
             // btnSifirla
             // 
             this.btnSifirla.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
-            this.btnSifirla.Location = new System.Drawing.Point(640, 402);
+            this.btnSifirla.Location = new System.Drawing.Point(625, 402);
             this.btnSifirla.Name = "btnSifirla";
             this.btnSifirla.Size = new System.Drawing.Size(148, 36);
             this.btnSifirla.TabIndex = 3;
