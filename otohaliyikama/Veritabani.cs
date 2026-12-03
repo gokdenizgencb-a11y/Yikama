@@ -8,7 +8,7 @@ namespace otohaliyikama
     public class otohaliyikama
     {
        
-        private static string baglantiCumlesi = "Server=localhost;Port=3307;Database=tirebolu_yikama;Uid=root;Pwd=;";
+        private static string baglantiCumlesi = "Server=localhost;Port=3307;Database=tirebolu_yikama;Uid=deniz;Pwd=deniz52!;";
 
         public static MySqlConnection BaglantiAl()
         {

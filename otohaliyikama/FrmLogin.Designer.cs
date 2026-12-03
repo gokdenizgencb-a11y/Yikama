@@ -38,6 +38,7 @@
             this.txtSifre = new System.Windows.Forms.TextBox();
             this.btnGiris = new System.Windows.Forms.Button();
             this.btnKayitOl = new System.Windows.Forms.Button();
+            this.lnkSifremiUnuttum = new System.Windows.Forms.LinkLabel();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -96,9 +97,9 @@
             this.label3.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.label3.Location = new System.Drawing.Point(202, 146);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(137, 20);
+            this.label3.Size = new System.Drawing.Size(139, 20);
             this.label3.TabIndex = 8;
-            this.label3.Text = "Kullanıcı Adı - Tel :";
+            this.label3.Text = "Telefon Numarası :";
             // 
             // label4
             // 
@@ -116,6 +117,7 @@
             this.txtSifre.Name = "txtSifre";
             this.txtSifre.Size = new System.Drawing.Size(153, 20);
             this.txtSifre.TabIndex = 15;
+            this.txtSifre.UseSystemPasswordChar = true;
             // 
             // btnGiris
             // 
@@ -139,11 +141,23 @@
             this.btnKayitOl.UseVisualStyleBackColor = true;
             this.btnKayitOl.Click += new System.EventHandler(this.btnKayitOl_Click_1);
             // 
+            // lnkSifremiUnuttum
+            // 
+            this.lnkSifremiUnuttum.AutoSize = true;
+            this.lnkSifremiUnuttum.Location = new System.Drawing.Point(358, 400);
+            this.lnkSifremiUnuttum.Name = "lnkSifremiUnuttum";
+            this.lnkSifremiUnuttum.Size = new System.Drawing.Size(81, 13);
+            this.lnkSifremiUnuttum.TabIndex = 17;
+            this.lnkSifremiUnuttum.TabStop = true;
+            this.lnkSifremiUnuttum.Text = "Şifremi Unuttum";
+            this.lnkSifremiUnuttum.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkSifremiUnuttum_LinkClicked);
+            // 
             // FrmLogin
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(this.lnkSifremiUnuttum);
             this.Controls.Add(this.btnKayitOl);
             this.Controls.Add(this.btnGiris);
             this.Controls.Add(this.txtSifre);
@@ -174,5 +188,6 @@
         private System.Windows.Forms.TextBox txtSifre;
         private System.Windows.Forms.Button btnGiris;
         private System.Windows.Forms.Button btnKayitOl;
+        private System.Windows.Forms.LinkLabel lnkSifremiUnuttum;
     }
 }

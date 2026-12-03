@@ -147,5 +147,11 @@ namespace otohaliyikama
         private void cmbGirisTuru_SelectedIndexChanged(object sender, EventArgs e)
         {
         }
+
+        private void lnkSifremiUnuttum_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            FrmSifreSifirla frm = new FrmSifreSifirla();
+            frm.ShowDialog();
+        }
     }
 }

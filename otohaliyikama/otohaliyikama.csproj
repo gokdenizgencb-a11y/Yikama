@@ -136,6 +136,12 @@
     <Compile Include="FrmOtoYikama.Designer.cs">
       <DependentUpon>FrmOtoYikama.cs</DependentUpon>
     </Compile>
+    <Compile Include="FrmSifreSifirla.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmSifreSifirla.Designer.cs">
+      <DependentUpon>FrmSifreSifirla.cs</DependentUpon>
+    </Compile>
     <Compile Include="Oturum.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -160,6 +166,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FrmOtoYikama.resx">
       <DependentUpon>FrmOtoYikama.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmSifreSifirla.resx">
+      <DependentUpon>FrmSifreSifirla.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
